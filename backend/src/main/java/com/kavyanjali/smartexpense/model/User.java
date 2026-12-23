@@ -46,6 +46,10 @@ public class User {
     @Column(name = "risk_profile", length = 20)
     private RiskProfile riskProfile;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "role", length = 20)
+    private Role role = Role.USER;
+
     @Column(name = "monthly_income")
     private Double monthlyIncome;
 
@@ -128,6 +132,14 @@ public class User {
 
     public void setRiskProfile(RiskProfile riskProfile) {
         this.riskProfile = riskProfile;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
     }
 
     public LocalDateTime getCreatedAt() {

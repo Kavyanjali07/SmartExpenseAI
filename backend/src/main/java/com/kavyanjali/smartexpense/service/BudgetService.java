@@ -3,6 +3,7 @@ package com.kavyanjali.smartexpense.service;
 import com.kavyanjali.smartexpense.dto.BudgetRequestDto;
 import com.kavyanjali.smartexpense.dto.BudgetResponseDto;
 import com.kavyanjali.smartexpense.enums.BudgetStatus;
+import com.kavyanjali.smartexpense.exception.ResourceNotFoundException;
 import com.kavyanjali.smartexpense.model.Budget;
 import com.kavyanjali.smartexpense.model.User;
 import com.kavyanjali.smartexpense.repository.BudgetRepository;
@@ -42,9 +43,8 @@ public class BudgetService {
     @Transactional
     public BudgetResponseDto setOrUpdateBudget(String username, BudgetRequestDto requestDto) {
 
-        LocalDate now = LocalDate.now();
-        int year = now.getYear();
-        int month = now.getMonthValue();
+        int year = requestDto.getYear();
+        int month = requestDto.getMonth();
 
         log.info("Setting budget for user: {} | period: {}/{}", username, year, month);
 
@@ -74,7 +74,7 @@ public class BudgetService {
         Budget budget = budgetRepository
                 .findByUsernameAndYearAndMonth(username, year, month)
                 .orElseThrow(() ->
-                        new IllegalStateException("No budget set for current month.")
+                        new ResourceNotFoundException("No budget set for current month.")
                 );
 
         return buildResponse(username, budget, year, month);
@@ -137,7 +137,8 @@ public class BudgetService {
         }
     }
 
+    @Transactional(readOnly = true)
     public BudgetResponseDto getSpendingStatus(String username) {
-        throw new UnsupportedOperationException("Not supported yet.");
+        return getCurrentBudget(username);
     }
 }

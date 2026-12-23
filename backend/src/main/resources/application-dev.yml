@@ -17,3 +17,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.H2Dialect
+
+jwt:
+  # Dev-only placeholder secret; override via JWT_SECRET env var in any shared/prod environment
+  secret: ${JWT_SECRET:ZGV2LW9ubHktbG9jYWwtand0LXNlY3JldC1jaGFuZ2UtbWUtaW4tcHJvZC0zMmIh}

@@ -5,12 +5,14 @@ import com.kavyanjali.smartexpense.dto.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
@@ -99,6 +101,43 @@ public class GlobalExceptionHandler {
         );
 
         return new ResponseEntity<>(error, HttpStatus.UNAUTHORIZED);
+    }
+
+    @ExceptionHandler(UnauthorizedOperationException.class)
+    public ResponseEntity<ErrorResponse> handleUnauthorizedOperation(
+            UnauthorizedOperationException ex,
+            HttpServletRequest request) {
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(),
+                HttpStatus.FORBIDDEN.value(),
+                "Forbidden",
+                ex.getMessage(),
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ErrorResponse> handleResponseStatusException(
+            ResponseStatusException ex,
+            HttpServletRequest request) {
+
+        HttpStatusCode statusCode = ex.getStatusCode();
+        HttpStatus resolved = HttpStatus.resolve(statusCode.value());
+        String errorLabel = resolved != null ? resolved.getReasonPhrase() : "Error";
+        String message = ex.getReason() != null ? ex.getReason() : errorLabel;
+
+        ErrorResponse error = new ErrorResponse(
+                LocalDateTime.now(),
+                statusCode.value(),
+                errorLabel,
+                message,
+                request.getRequestURI()
+        );
+
+        return new ResponseEntity<>(error, statusCode);
     }
 
     @ExceptionHandler(Exception.class)

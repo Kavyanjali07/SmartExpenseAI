@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:mysql://localhost:3306/smart_expense_db
-    username: smartapp
-    password: StrongPassword@123
+    url: ${DB_URL:jdbc:mysql://localhost:3306/smart_expense_db}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:

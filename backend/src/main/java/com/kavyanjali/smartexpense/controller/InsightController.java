@@ -34,19 +34,12 @@ public class InsightController {
 
     @GetMapping("/monthly")
     public ResponseEntity<List<InsightDto>> getInsights() {
+        String username = getUsername();
 
-        try {
-            String username = getUsername();
+        logger.info("Fetching insights for user: {}", username);
 
-            logger.info("Fetching insights for user: {}", username);
-
-            List<InsightDto> insights = insightOrchestratorService.generateInsights(username);
-            return ResponseEntity.ok(insights);
-            
-        } catch (Exception e) {
-            logger.error("Error fetching insights", e);
-            return ResponseEntity.status(500).body(null);
-        }
+        List<InsightDto> insights = insightOrchestratorService.generateInsights(username);
+        return ResponseEntity.ok(insights);
     }
 
     private String getUsername() {
