@@ -16,6 +16,7 @@ import com.kavyanjali.smartexpense.exception.UnauthorizedOperationException;
 import com.kavyanjali.smartexpense.model.Expense;
 import com.kavyanjali.smartexpense.model.User;
 import com.kavyanjali.smartexpense.repository.ExpenseRepository;
+import com.kavyanjali.smartexpense.util.CategoryNormalizer;
 
 @Service
 public class ExpenseService {
@@ -37,15 +38,14 @@ public class ExpenseService {
 
         logger.info("Creating expense for user: {}", user.getUsername());
 
-        // Normalize category to avoid dupli
-        // cates like Food/food/FOOD
-        if (expense.getCategory() != null) {
-            expense.setCategory(
-                expense.getCategory().substring(0,1).toUpperCase() +
-                expense.getCategory().substring(1).toLowerCase()
-            );
+        // Normalize category consistently across manual and CSV-imported expenses
+        String normalizedCategory = CategoryNormalizer.normalize(expense.getCategory());
+        if (normalizedCategory == null) {
+            throw new IllegalArgumentException("Category is required");
         }
-        if (expense.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+        expense.setCategory(normalizedCategory);
+
+        if (expense.getAmount() == null || expense.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new IllegalArgumentException("Expense amount must be positive");
         }
 

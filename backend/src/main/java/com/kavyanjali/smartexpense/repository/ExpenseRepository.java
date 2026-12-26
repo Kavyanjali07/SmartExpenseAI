@@ -40,6 +40,18 @@ public interface ExpenseRepository extends JpaRepository<Expense, Long> {
     """)
     List<String> findExistingSourceReferences(@Param("refs") List<String> refs);
 
+    // Find existing references in batch scoped to a specific user
+    @Query("""
+        SELECT e.sourceReference
+        FROM Expense e
+        WHERE e.user.id = :userId
+        AND e.sourceReference IN :refs
+    """)
+    List<String> findExistingSourceReferencesByUserId(
+            @Param("userId") Long userId,
+            @Param("refs") List<String> refs
+    );
+
     /*
      * Fetch all expenses for a user in a specific month
      * Used for insight engine (spike detection, AI analysis)
